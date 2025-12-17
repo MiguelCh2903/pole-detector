@@ -1,0 +1,118 @@
+# Pole Detector Configuration File
+# Customize these parameters based on your PC capabilities
+
+model:
+  # Path to RT-DETR checkpoint
+  checkpoint_path: checkpoints/checkpoint_best_total.pth
+  
+  # Confidence threshold for detections (0.0-1.0)
+  confidence_threshold: 0.5
+  
+  # Device to use: cpu, cuda (for NVIDIA GPU), mps (for Apple Silicon)
+  device: cpu
+  
+  # Use half precision (fp16) for faster inference on GPU
+  # Not supported on CPU
+  fp16: false
+
+video:
+  # Number of frames to process at once
+  # Higher = faster but more memory
+  # Recommended: 1-4 for CPU, 8-16 for GPU
+  batch_size: 2
+  
+  # Skip frames for faster processing
+  # 0 = process all frames
+  # 1 = process every other frame (2x faster)
+  # 2 = process every 3rd frame (3x faster)
+  skip_frames: 0
+  
+  # Resize input frames (null = keep original size)
+  # Lower resolution = faster processing
+  resize_width: null
+  resize_height: null
+  
+  # Number of threads for video decoding
+  max_workers: 8
+
+performance:
+  # Number of CPU threads for inference
+  # Set to number of CPU cores for best performance
+  # Example: 4 for quad-core, 8 for octa-core
+  num_threads: 4
+  
+  # Use TorchScript JIT compilation (CPU only)
+  # Provides ~20-30% speedup after warmup
+  use_jit: true
+  
+  # Number of frames to prefetch in memory
+  # Higher = smoother processing but more memory
+  # Optimización: reducido de 10 a 5 para ahorrar ~40% de RAM en prefetch
+  prefetch_frames: 5
+  
+  # Asynchronous video decoding
+  # Decode frames in background thread
+  async_decode: true
+
+output:
+  # Save output video with detections
+  save_video: true
+  
+  # Output video format
+  output_format: mp4  # Options: mp4, avi
+  
+  # Video codec
+  # mp4v: good compatibility
+  # h264/h265: better compression (requires ffmpeg)
+  codec: mp4v
+  
+  # Draw bounding boxes on detections
+  draw_boxes: true
+  
+  # Draw labels with confidence scores
+  draw_labels: true
+  
+  # Box line thickness (pixels)
+  box_thickness: 2
+  
+  # Font scale for labels
+  font_scale: 0.5
+
+
+# ==============================================================================
+# Performance Tuning Guide
+# ==============================================================================
+#
+# For LOW-END PCs (2-4 cores, <8GB RAM, no GPU):
+#   - num_threads: 2-4
+#   - batch_size: 1
+#   - skip_frames: 1-2 (sacrifice some frames for speed)
+#   - resize to lower resolution (e.g., 640x480 o 854x480)
+#   - prefetch_frames: 3-5
+#   - async_decode: true
+#
+# For MID-RANGE PCs (4-8 cores, 8-16GB RAM, no GPU):
+#   - num_threads: 4-8
+#   - batch_size: 1-2
+#   - skip_frames: 0
+#   - keep original resolution or resize to 1280x720
+#   - prefetch_frames: 5-8
+#   - async_decode: true
+#
+# For HIGH-END PCs (8+ cores, 16GB+ RAM, or with GPU):
+#   - device: cuda (if NVIDIA GPU)
+#   - num_threads: 8+
+#   - batch_size: 8-16 (GPU) or 2-4 (CPU)
+#   - skip_frames: 0
+#   - fp16: true (GPU only)
+#   - prefetch_frames: 10-15
+#   - async_decode: true
+#
+# MEMORY OPTIMIZATION TIPS:
+#   - Reduce prefetch_frames if getting out of memory errors
+#   - Use resize to lower resolution (saves ~50% RAM at 720p vs 1080p)
+#   - Increase skip_frames to process fewer frames
+#   - Set batch_size to 1 for minimal memory usage
+#   - Turn off draw_boxes and draw_labels if only counting detections
+#
+# ==============================================================================
